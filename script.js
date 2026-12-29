@@ -2,7 +2,10 @@ const box = document.getElementById('box');
 
 // Hide photos that are not added yet, so the placeholder shows
 document.querySelectorAll('.plate img, .shot img').forEach(img => {
-  const hide = () => img.style.display = 'none';
+  const hide = () => {
+    img.style.display = 'none';
+    img.closest('.cert')?.classList.add('nophoto');
+  };
   img.addEventListener('error', hide);
   if (img.complete && !img.naturalWidth) hide();
 });

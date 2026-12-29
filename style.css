@@ -82,3 +82,10 @@ h2::after{content:"";display:block;width:56px;height:5px;margin-top:8px;border-r
 address{font-style:normal;display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:28px}
 address p{background:#fff;border:1px solid #ffd5c2;border-radius:16px;padding:14px 22px;overflow-wrap:anywhere}
 address b{display:block;font-size:13px;color:#b53d12}
+h1{line-height:1.08;padding-bottom:.1em;margin-bottom:14px}
+.certs{grid-template-columns:repeat(4,1fr);gap:20px}
+.cert.nophoto .shot{display:none}
+.cert.nophoto{border-top:6px solid #ff6b45;padding:22px}
+.cert.nophoto figcaption{padding:0}
+@media(max-width:900px){.certs{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.certs{grid-template-columns:1fr}}
