@@ -86,3 +86,19 @@ document.getElementById('match').addEventListener('click', () => {
     ? `Match: ${Math.round(found.length / job.length * 100)}%. Matched: ${found.join(', ') || 'none'}. Missing: ${missing.join(', ') || 'none'}.`
     : 'Add at least one job skill.';
 });
+
+// 3D tilt: cards and photo follow the mouse
+if (matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {
+  const tilt = (area, el, max) => {
+    area.addEventListener('pointermove', e => {
+      const r = area.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
+      el.classList.add('live');
+      el.style.transform = `perspective(900px) rotateY(${x * max}deg) rotateX(${-y * max}deg)`;
+    });
+    area.addEventListener('pointerleave', () => el.style.transform = '');
+  };
+  document.querySelectorAll('.project, .cert').forEach(card => tilt(card, card, 10));
+  tilt(document.querySelector('.hero'), document.querySelector('.plate'), 24);
+}
