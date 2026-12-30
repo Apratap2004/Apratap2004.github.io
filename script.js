@@ -50,3 +50,39 @@ copy.addEventListener('click', async () => {
     copy.textContent = 'ayushmanpratap147@gmail.com';
   }
 });
+
+// Typing effect for the role line
+const roles = ['Java Developer', 'Spring Boot Developer', 'Python and OpenCV Builder'];
+const roleEl = document.getElementById('role');
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  let r = 0, n = roles[0].length, step = -1;
+  (function type() {
+    n += step;
+    roleEl.textContent = roles[r].slice(0, n);
+    let wait = step > 0 ? 80 : 40;
+    if (n === roles[r].length) { step = -1; wait = 1600; }
+    if (n === 0) { step = 1; r = (r + 1) % roles.length; }
+    setTimeout(type, wait);
+  })();
+}
+
+// Cards appear as you scroll
+if ('IntersectionObserver' in window) {
+  const io = new IntersectionObserver(list => list.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+  }), { threshold: 0.1 });
+  document.querySelectorAll('.project, .cert, #education li, .about').forEach(el => {
+    el.classList.add('reveal');
+    io.observe(el);
+  });
+}
+
+// Keyword match demo
+document.getElementById('match').addEventListener('click', () => {
+  const list = id => [...new Set(document.getElementById(id).value.split(',').map(s => s.trim().toLowerCase()).filter(Boolean))];
+  const mine = list('mine'), job = list('job');
+  const found = job.filter(s => mine.includes(s)), missing = job.filter(s => !mine.includes(s));
+  document.getElementById('result').textContent = job.length
+    ? `Match: ${Math.round(found.length / job.length * 100)}%. Matched: ${found.join(', ') || 'none'}. Missing: ${missing.join(', ') || 'none'}.`
+    : 'Add at least one job skill.';
+});
