@@ -122,6 +122,13 @@ function draw() {
     ctx.arc(x, y, (1 - s.z) * 2.2, 0, 7);
     ctx.fill();
   }
+  const pts = stars.map(s => [sky.width / 2 + (s.x * sky.width / 3) / s.z, sky.height / 2 + (s.y * sky.height / 3) / s.z]);
+  ctx.strokeStyle = 'rgba(255,140,90,.12)';
+  ctx.beginPath();
+  for (let i = 0; i < pts.length; i++)
+    for (let j = i + 1; j < pts.length; j++)
+      if (Math.hypot(pts[i][0] - pts[j][0], pts[i][1] - pts[j][1]) < 110) { ctx.moveTo(...pts[i]); ctx.lineTo(...pts[j]); }
+  ctx.stroke();
   if (!calm) requestAnimationFrame(draw);
 }
 addEventListener('resize', size);
