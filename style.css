@@ -151,3 +151,5 @@ textarea,dialog{background:#241614;color:#fff3ee}
 @keyframes spin{from{transform:rotateX(-10deg) rotateY(0)}to{transform:rotateX(-10deg) rotateY(-360deg)}}
 @media(max-width:560px){.ring{width:90px}.ring span{font-size:11px;transform:rotateY(calc(var(--i)*36deg)) translateZ(150px)}.c1{left:-8px}.c2{right:-8px}}
 @media(prefers-reduced-motion:reduce){.reveal{transform:none}}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.burst{position:fixed;z-index:9;width:7px;height:7px;border-radius:50%;background:#ffb347;pointer-events:none}

@@ -102,3 +102,60 @@ if (matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').mat
   document.querySelectorAll('.project, .cert').forEach(card => tilt(card, card, 10));
   tilt(document.querySelector('.hero'), document.querySelector('.plate'), 24);
 }
+
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Star field with depth, moves with the mouse
+const sky = document.getElementById('sky'), ctx = sky.getContext('2d');
+const stars = Array.from({ length: 140 }, () => ({ x: Math.random() * 2 - 1, y: Math.random() * 2 - 1, z: Math.random() }));
+let mx = 0, my = 0;
+function size() { sky.width = innerWidth; sky.height = innerHeight; if (calm) draw(); }
+function draw() {
+  ctx.clearRect(0, 0, sky.width, sky.height);
+  for (const s of stars) {
+    if (!calm) s.z -= 0.0015;
+    if (s.z <= 0.05) s.z = 1;
+    const x = sky.width / 2 + (s.x * sky.width / 3) / s.z + mx * (1 - s.z) * 60;
+    const y = sky.height / 2 + (s.y * sky.height / 3) / s.z + my * (1 - s.z) * 60;
+    ctx.fillStyle = `rgba(255,180,130,${1 - s.z})`;
+    ctx.beginPath();
+    ctx.arc(x, y, (1 - s.z) * 2.2, 0, 7);
+    ctx.fill();
+  }
+  if (!calm) requestAnimationFrame(draw);
+}
+addEventListener('resize', size);
+addEventListener('pointermove', e => { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; });
+size();
+if (!calm) draw();
+
+if (!calm) {
+  // Light burst on click
+  addEventListener('click', e => {
+    if (!e.clientX && !e.clientY) return;
+    for (let i = 0; i < 12; i++) {
+      const dot = document.createElement('i'), a = i * Math.PI / 6;
+      dot.className = 'burst';
+      dot.style.left = e.clientX + 'px';
+      dot.style.top = e.clientY + 'px';
+      document.body.append(dot);
+      dot.animate(
+        [{ transform: 'translate(0,0)', opacity: 1 }, { transform: `translate(${Math.cos(a) * 60}px,${Math.sin(a) * 60}px)`, opacity: 0 }],
+        { duration: 600, easing: 'ease-out' }
+      ).onfinish = () => dot.remove();
+    }
+  });
+
+  // Phone tilt moves the photo
+  const plate = document.querySelector('.plate');
+  const onTilt = e => {
+    if (e.gamma === null) return;
+    const x = Math.max(-20, Math.min(20, e.gamma)), y = Math.max(-20, Math.min(20, e.beta - 45));
+    plate.style.transform = `perspective(900px) rotateY(${x / 2}deg) rotateX(${-y / 2}deg)`;
+  };
+  const listen = () => addEventListener('deviceorientation', onTilt);
+  if (window.DeviceOrientationEvent?.requestPermission) {
+    addEventListener('click', () => DeviceOrientationEvent.requestPermission()
+      .then(state => { if (state === 'granted') listen(); }).catch(() => {}), { once: true });
+  } else listen();
+}
