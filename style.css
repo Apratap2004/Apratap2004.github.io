@@ -166,3 +166,15 @@ textarea,dialog{background:#241614;color:#fff3ee}
 @media(prefers-reduced-motion:no-preference){
 h2::after{width:0;transition:width .8s ease .2s}h2.drawn::after{width:56px}
 }
+/* ---- v11: cleaner, recruiter friendly ---- */
+section{padding-block:64px}
+.hero{min-height:78vh}
+.glance{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding-block:0 18px;max-width:1080px;width:calc(100% - 40px);padding-inline:0}
+.glance div{padding:16px 18px;border:1px solid var(--silver);border-radius:16px;background:rgba(255,255,255,.05);font-weight:700;font-size:15px}
+.glance b{display:block;color:#ff9a6b;font-size:13px}
+.filters{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:24px}
+.filters [aria-pressed=true]{background:#c2371a;border-color:#c2371a;color:#fff}
+.project[hidden]{display:none}
+#menu{display:none;font-size:22px;background:none;border:0;color:var(--ink);cursor:pointer}
+#up{position:fixed;right:18px;bottom:18px;z-index:6;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:#c2371a;color:#fff;text-decoration:none;font-weight:800}
+@media(max-width:720px){.glance{grid-template-columns:1fr 1fr}#menu{display:block}header nav{display:none;width:100%;flex-direction:column}header nav.open{display:flex}}
