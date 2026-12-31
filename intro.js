@@ -41,16 +41,6 @@ const PHOTO = { w: 72, h: 96, data: '7777777777777777777777777777777777777777777
   }
 
   let cell = 2.4;
-  function photo() {
-    cell = Math.min(W * 0.85 / PHOTO.w, H * 0.82 / PHOTO.h);
-    const left = (W - PHOTO.w * cell) / 2, top = (H - PHOTO.h * cell) / 2;
-    dots.forEach((d, i) => {
-      d.tx = left + (i % PHOTO.w) * cell;
-      d.ty = top + Math.floor(i / PHOTO.w) * cell;
-      d.color = '#' + PHOTO.data.substr(i * 3, 3);
-    });
-  }
-
   const scatter = () => dots.forEach(d => { d.tx = rand(W); d.ty = rand(H); });
 
   let running = true;
@@ -87,10 +77,50 @@ const PHOTO = { w: 72, h: 96, data: '7777777777777777777777777777777777777777777
     [100, () => words(['Welcome'])],
     [1700, scatter],
     [2100, () => words(['Ayushman', 'Pratap Singh'])],
-    [3900, scatter],
-    [4300, photo],
-    [6300, close]
+    [4200, close]
   ];
   const timers = steps.map(([at, run]) => setTimeout(run, at));
   box.querySelector('button').addEventListener('click', close);
 })();
+
+// Your photo is formed by particles, in its own place on the page
+addEventListener('DOMContentLoaded', () => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const plate = document.querySelector('.plate'), img = plate.querySelector('img');
+  img.style.opacity = 0;
+
+  function assemble() {
+    const cv = document.createElement('canvas');
+    cv.className = 'dp';
+    const W = cv.width = plate.clientWidth - 24, H = cv.height = plate.clientHeight - 24;
+    plate.append(cv);
+    const c = cv.getContext('2d');
+    const cell = Math.max(W / PHOTO.w, H / PHOTO.h);
+    const left = (W - PHOTO.w * cell) / 2, top = (H - PHOTO.h * cell) / 2;
+    const dots = Array.from({ length: PHOTO.w * PHOTO.h }, (_, i) => ({
+      x: Math.random() * W, y: Math.random() * H,
+      tx: left + (i % PHOTO.w) * cell, ty: top + Math.floor(i / PHOTO.w) * cell,
+      color: '#' + PHOTO.data.substr(i * 3, 3)
+    }));
+    const start = performance.now();
+    (function draw(now) {
+      c.clearRect(0, 0, W, H);
+      for (const d of dots) {
+        d.x += (d.tx - d.x) * 0.06;
+        d.y += (d.ty - d.y) * 0.06;
+        c.fillStyle = d.color;
+        c.fillRect(d.x, d.y, cell + 0.4, cell + 0.4);
+      }
+      if ((now || start) - start < 2200) return requestAnimationFrame(draw);
+      img.style.opacity = 1;          // the real, sharp photo takes over
+      cv.style.opacity = 0;
+      setTimeout(() => cv.remove(), 900);
+    })();
+  }
+
+  const go = () => img.decode().catch(() => {}).then(assemble);
+  if (!document.getElementById('intro')) return go();
+  new MutationObserver((_, o) => {
+    if (document.body.classList.contains('ready')) { o.disconnect(); go(); }
+  }).observe(document.body, { attributes: true });
+});
