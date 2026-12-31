@@ -137,22 +137,6 @@ size();
 if (!calm) draw();
 
 if (!calm) {
-  // Light burst on click
-  addEventListener('click', e => {
-    if (!e.clientX && !e.clientY) return;
-    for (let i = 0; i < 12; i++) {
-      const dot = document.createElement('i'), a = i * Math.PI / 6;
-      dot.className = 'burst';
-      dot.style.left = e.clientX + 'px';
-      dot.style.top = e.clientY + 'px';
-      document.body.append(dot);
-      dot.animate(
-        [{ transform: 'translate(0,0)', opacity: 1 }, { transform: `translate(${Math.cos(a) * 60}px,${Math.sin(a) * 60}px)`, opacity: 0 }],
-        { duration: 600, easing: 'ease-out' }
-      ).onfinish = () => dot.remove();
-    }
-  });
-
   // Phone tilt moves the photo
   const plate = document.querySelector('.plate');
   const onTilt = e => {
@@ -165,4 +149,43 @@ if (!calm) {
     addEventListener('click', () => DeviceOrientationEvent.requestPermission()
       .then(state => { if (state === 'granted') listen(); }).catch(() => {}), { once: true });
   } else listen();
+}
+
+// ---- Polished motion ----
+if (!calm) {
+  // Hero comes in line by line (after the intro, if it is showing)
+  const hero = document.querySelectorAll('.hero > div:first-child > *, .plate');
+  const enter = () => hero.forEach((el, i) => el.animate(
+    [{ opacity: 0, translate: '0 28px', filter: 'blur(6px)' }, { opacity: 1, translate: '0 0', filter: 'blur(0)' }],
+    { duration: 800, delay: i * 110, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' }
+  ));
+  const intro = document.getElementById('intro');
+  if (intro) {
+    new MutationObserver((_, o) => {
+      if (document.body.classList.contains('ready')) { o.disconnect(); enter(); }
+    }).observe(document.body, { attributes: true });
+  } else enter();
+
+  // Headings, chips and contact boxes appear one after another; numbers count up
+  const seen = new IntersectionObserver(list => list.forEach(e => {
+    if (!e.isIntersecting) return;
+    seen.unobserve(e.target);
+    const items = e.target.matches('dd, address') ? [...e.target.children] : [e.target];
+    items.forEach((el, i) => el.animate(
+      [{ opacity: 0, translate: '0 18px' }, { opacity: 1, translate: '0 0' }],
+      { duration: 600, delay: i * 70, easing: 'ease-out', fill: 'backwards' }
+    ));
+    const num = e.target.querySelector('b');
+    if (num && e.target.closest('.facts')) {
+      const end = parseFloat(num.textContent), places = (num.textContent.split('.')[1] || '').length;
+      const start = performance.now();
+      requestAnimationFrame(function tick(now) {
+        const p = Math.min(1, (now - start) / 1400);
+        num.textContent = (end * (1 - Math.pow(1 - p, 3))).toFixed(places);
+        if (p < 1) requestAnimationFrame(tick);
+      });
+    }
+    if (e.target.matches('h2')) e.target.classList.add('drawn');
+  }), { threshold: 0.3 });
+  document.querySelectorAll('h2, dd, address, .facts li').forEach(el => seen.observe(el));
 }

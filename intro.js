@@ -2,6 +2,7 @@ const PHOTO = { w: 72, h: 96, data: '7777777777777777777777777777777777777777777
 // Intro: particles join into "Welcome", your name, then your photo
 (function () {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  try { if (sessionStorage.getItem('seen')) return; sessionStorage.setItem('seen', '1'); } catch {}
 
   const box = document.createElement('div');
   box.id = 'intro';
@@ -78,16 +79,17 @@ const PHOTO = { w: 72, h: 96, data: '7777777777777777777777777777777777777777777
     timers.forEach(clearTimeout);
     document.documentElement.style.overflow = '';
     box.classList.add('gone');
+    document.body.classList.add('ready');
     setTimeout(() => box.remove(), 700);
   }
 
   const steps = [
     [100, () => words(['Welcome'])],
-    [2300, scatter],
-    [2900, () => words(['Ayushman', 'Pratap Singh'])],
-    [5500, scatter],
-    [6100, photo],
-    [9000, close]
+    [1700, scatter],
+    [2100, () => words(['Ayushman', 'Pratap Singh'])],
+    [3900, scatter],
+    [4300, photo],
+    [6300, close]
   ];
   const timers = steps.map(([at, run]) => setTimeout(run, at));
   box.querySelector('button').addEventListener('click', close);
